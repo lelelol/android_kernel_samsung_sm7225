@@ -10031,7 +10031,7 @@
 					interrupts = <0x62 0x0>;
 					a96t3x6,irq_gpio = <0xffffffff 0x62 0x0>;
 					a96t3x6,ldo_en = <0xffffffff 0x38 0x0>;
-					a96t3x6,fw_path = "abov/a96t356_gts7l_5g_wifi1.bin";
+					a96t3x6,fw_path = "abov/a96t356_gts7l_lte_wifi1.bin";
 					a96t3x6,firmup_cmd = <0x3b>;
 				};
 			};
@@ -10056,7 +10056,7 @@
 					interrupts = <0x61 0x0>;
 					a96t3x6,irq_gpio = <0xffffffff 0x61 0x0>;
 					a96t3x6,ldo_en = <0xffffffff 0x3c 0x0>;
-					a96t3x6,fw_path = "abov/a96t356_gts7l_5g_main1.bin";
+					a96t3x6,fw_path = "abov/a96t356_gts7l_lte_main1.bin";
 					a96t3x6,firmup_cmd = <0x3b>;
 				};
 			};
