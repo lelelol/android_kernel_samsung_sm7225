@@ -83,6 +83,15 @@ struct hall_ic_data {
 	int hall_count;
 };
 
+/*
+ * 4.19 has SW_MAX 0x10, so Samsung SW_FLIP (0x15) is dropped by the input core and
+ * AOSP only understands SW_LID: report the flip cover as SW_LID (1 = closed).
+ */
+static unsigned int hall_input_code(struct hall_ic_data *hall)
+{
+	return hall->event == SW_FLIP ? SW_LID : hall->event;
+}
+
 struct hall_ic_pdata {
 	struct hall_ic_data *hall;
 	unsigned int nhalls;
@@ -281,7 +290,7 @@ static void dump_hall_event(struct device *dev)
 			if (hall->event != SW_FOLDER)
 				continue;
 			if (hall->input) {
-				input_report_switch(hall->input, hall->event, 0);
+				input_report_switch(hall->input, hall_input_code(hall), 0);
 				input_sync(hall->input);
 				pr_info("[sec_input] %s: %s %d\n", __func__, hall->name, hall->event);
 			}
@@ -311,7 +320,7 @@ static void hall_ic_work(struct work_struct *work)
 			state ? "close" : "open");
 
 		if (hall->input) {
-			input_report_switch(hall->input, hall->event, state);
+			input_report_switch(hall->input, hall_input_code(hall), state);
 			input_sync(hall->input);
 		}
 
@@ -348,7 +357,7 @@ static void hall_ic_work(struct work_struct *work)
 		state ? "close" : "open", hall->state);
 
 	if (hall->input) {
-		input_report_switch(hall->input, hall->event, state);
+		input_report_switch(hall->input, hall_input_code(hall), state);
 		input_sync(hall->input);
 	}
 
@@ -466,7 +475,7 @@ static int hall_ic_input_dev_register(struct hall_ic_data *hall)
 	}
 
 	hall->input = input;
-	input_set_capability(input, EV_SW, hall->event);
+	input_set_capability(input, EV_SW, hall_input_code(hall));
 	input->name = hall->name;
 	input->phys = hall->name;
 	input->open = hall_ic_open;
@@ -739,7 +748,7 @@ static int hall_ic_resume(struct device *dev)
 		pr_info("%s %s %s(%d)\n", __func__, hall->name,
 			state ? "close" : "open", hall->state);
 		disable_irq_wake(hall->irq);
-		input_report_switch(hall->input, hall->event, state);
+		input_report_switch(hall->input, hall_input_code(hall), state);
 		input_sync(hall->input);
 	}
 	return 0;
